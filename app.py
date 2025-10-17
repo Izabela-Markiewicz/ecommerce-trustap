@@ -1,6 +1,17 @@
-from flask import Flask, render_template
+from flask import Flask, render_template,redirect, request
+from dotenv import load_dotenv
 import sqlite3
 import os
+import requests
+
+load_dotenv()
+
+API_KEY = os.getenv("TRUSTAP_API_KEY")
+CLIENT_ID = os.getenv("TRUSTAP_CLIENT_ID")
+CLIENT_SECRET = os.getenv("TRUSTAP_CLIENT_SECRET")
+
+
+print(API_KEY)  # just to test
 
 app = Flask(__name__)
 
@@ -38,6 +49,20 @@ def init_db():
         conn.commit()
         conn.close()
 
+def get_access_token(auth_code):
+    url = "https://sso.trustap.com/auth/realms/trustap-stage/protocol/openid-connect/token"
+    payload = {
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "grant_type": "authorization_code",
+        "code": auth_code,
+        "redirect_uri": REDIRECT_URI
+    }
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+
+    response = requests.post(url, data=payload, headers=headers)
+    return response.json()
+
 @app.route('/')
 def index():
     """Landing page showing all products"""
@@ -57,6 +82,23 @@ def product_detail(product_id):
         return "Product not found", 404
     
     return render_template('product.html', product=product)
+
+@app.route("/callback")
+def callback():
+    # 1. Get the code and state from the URL query parameters
+    auth_code = request.args.get("code")
+    state = request.args.get("state")
+
+    # 2. Verify the state matches your stored state
+    if state != "random_state_string":
+        return "State mismatch! Potential CSRF attack.", 400
+
+    # 3. Exchange code for access token
+    token_response = get_access_token(auth_code)
+    access_token = token_response.get("access_token")
+    refresh_token = token_response.get("refresh_token")
+
+    return f"Access Token: {access_token}<br>Refresh Token: {refresh_token}"
 
 if __name__ == '__main__':
     init_db()

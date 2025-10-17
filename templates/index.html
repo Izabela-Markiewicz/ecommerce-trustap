@@ -101,12 +101,54 @@
     </style>
 </head>
 <body>
+        <nav style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 20px; display: flex; justify-content: flex-end; gap: 15px;">
+        <button onclick="showLogin()" style="padding: 10px 25px; background: white; color: #667eea; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+            Login
+        </button>
+        <button onclick="redirectToTrustap()" style="padding: 10px 25px; background: white; color: #764ba2; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+            Register
+        </button>
+    </nav>
+
     <div class="container">
         <header>
-            <h1>🏄 Surfing Equipment Store</h1>
+            <h1>🏄 West Coast Surf Shop</h1>
             <p>Premium gear for wave riders</p>
         </header>
-        
+
+    <div style="text-align: center; margin: 30px 0; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <h2 style="color: #667eea; margin-bottom: 20px;">Register as a Full User on Trustap</h2>
+        <button onclick="redirectToTrustap()" style="padding: 15px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 25px; font-size: 1.1em; font-weight: bold; cursor: pointer;">Register with Trustap</button>
+        <button onclick="logout()" style="padding: 15px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 25px; font-size: 1.1em; font-weight: bold; cursor: pointer;">Logout</button>
+    </div>
+    </div>
+
+    <script>
+        function redirectToTrustap() {
+            // Replace these values with your actual credentials
+            const clientId = "62f427e3-f9c8-4903-9113-9f55f0288b6b";
+            const redirectUri = encodeURIComponent("http://127.0.0.1:5000/");
+            const state = "random_state_string"; // This should be a random unique string for security
+            
+            // Define the scopes needed
+            const scope = encodeURIComponent("openid p2p_tx:offline_create_join p2p_tx:offline_accept_deposit p2p_tx:offline_cancel p2p_tx:offline_confirm_handover");
+            
+            // Construct the Trustap authentication URL
+            let realm = "trustap-stage";
+      
+            const trustapAuthUrl = `https://sso.trustap.com/auth/realms/${realm}/protocol/openid-connect/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${state}`;
+
+            // Redirect the user to Trustap
+            window.location.href = trustapAuthUrl;
+        }
+
+        function logout() {
+            // Implement logout functionality
+            // This could involve clearing tokens and redirecting to a logout page
+            window.location.href = "https://sso.trustap.com/auth/realms/trustap-stage/protocol/openid-connect/logout";
+        }
+    </script>
+
         <div class="products-grid">
             {% for product in products %}
             <a href="/product/{{ product.id }}" class="product-card">
